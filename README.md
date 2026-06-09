@@ -216,7 +216,7 @@ The CXI service (VNI scoping + netns binding) is created in the NRI `RunPodSandb
 
 Each pod receives a CXI service scoped to its network namespace inode and a unique VNI. libfabric reads `FI_CXI_SVC_ID` (injected as an env var by the NRI plugin) and uses it instead of allocating its own service, ensuring the pod operates within its allocated fabric resources.
 
-VNIs are allocated from a configurable node-local pool (`--vni-min` / `--vni-max`). Each pod receives a distinct VNI — the kernel returns `-EEXIST` from `cxil_svc_set_vni_range` if two services attempt to claim the same VNI range. Released VNIs are returned to the pool when the pod is torn down. The allocator is in-memory; VNI assignments are lost on driver restart (see Known Limitations).
+VNIs are allocated from a configurable cluster-wide pool (`--vni-range-start` / `--vni-range-end`). One DaemonSet pod wins a Kubernetes Lease and publishes a `vni-pool` ResourceSlice containing one device per VNI in the range. The scheduler assigns a `vni-N` device to each pod at scheduling time; the driver reads the assigned VNI from the claim status in `PrepareResourceClaims`. Each pod receives a distinct VNI — the kernel returns `-EEXIST` from `cxil_svc_set_vni_range` if two services attempt to claim the same VNI range.
 
 ## Project Layout
 
@@ -249,6 +249,10 @@ deploy/kubernetes/       DaemonSet, DeviceClass, RBAC, MutatingAdmissionPolicy, 
 | `--reserved-acs` | `0` | ACs reserved by pre-existing system services |
 | `--reserved-le-pools` | `0` | LE pools reserved by pre-existing system services (1 pool = 1024 LEs) |
 | `--reserved-tle-pools` | `0` | TLE pools reserved by pre-existing system services (1 pool = 512 TLEs) |
+| `--vni-range-start` | `0` | First VNI in the cluster-wide pool (0 disables VNI pool publishing) |
+| `--vni-range-end` | `0` | Last VNI in the cluster-wide pool (inclusive) |
+| `--daemonset-name` | `cxi-dra-driver` | Name of this DaemonSet, used as owner of VNI ResourceSlices |
+| `--pod-namespace` | `$POD_NAMESPACE` | Namespace this pod runs in, used for leader election lease |
 
 ## Device Attributes
 
@@ -318,11 +322,9 @@ kubectl logs cxi-test
 
 ## Known Limitations / Planned Work
 
-- **VNI pool** — currently hardcoded `VNI=1`; cluster-wide VNI allocator planned
 - **HSN interface injection** — libfabric warns `CXI netdev not found` because HSN interfaces (`hsn0`, `hsn1`, …) live in the host network namespace. Fix requires pre-creating the mountpoint directory on each node so the CDI spec can bind-mount over it
 - **Service reconciliation on restart** — services surviving a driver restart are not re-tracked; orphaned services persist until node reboot
 - **Hot-plug** — no fsnotify watcher on `/sys/class/cxi_user`; driver restart required if devices appear/disappear
-- **Multi-node VNI coordination** — VNI allocation is per-node; cross-node uniqueness not enforced
 
 ## Troubleshooting
 

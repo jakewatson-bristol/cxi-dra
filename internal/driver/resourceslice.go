@@ -52,6 +52,7 @@ func (d *Driver) buildDevices() []resourceapi.Device {
 		out = append(out, resourceapi.Device{
 			Name: dev.Name,
 			Attributes: map[resourceapi.QualifiedName]resourceapi.DeviceAttribute{
+				"type": {StringValue: ptr.To("device")},
 				// Topology — usable in CEL placement selectors.
 				"numa_node": {IntValue: ptr.To(int64(dev.NUMANode))},
 				"pcie_root": {StringValue: ptr.To(dev.PCIeRoot)},
