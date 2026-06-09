@@ -20,7 +20,7 @@ node_boot: {
   cxi_pkg -> cxi_pkg: "DiscoverHSN(): walk sysfs,\nmatch HSN iface by PCIe root"
   cxi_pkg -> main: "[]Device{cxi0(hsn2), cxi1(hsn0), ...}"
 
-  main -> driver: "NewDriver(devices, vniAllocator, ...)"
+  main -> driver: "NewDriver(devices, ...)"
   main -> nri: "NewPlugin(store, svcMgr)"
   main -> nri: "go plugin.Run(ctx)"
   nri -> kubelet: "NRI socket handshake\n(/var/run/nri/nri.sock)"
