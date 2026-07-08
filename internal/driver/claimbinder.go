@@ -441,7 +441,7 @@ func (b *ClaimBinder) setCondition(
 	}
 
 	const maxRetries = 5
-	for attempt := 0; attempt < maxRetries; attempt++ {
+	for attempt := range maxRetries {
 		latest, err := b.client.ResourceV1().ResourceClaims(claim.Namespace).Get(
 			ctx, claim.Name, metav1.GetOptions{})
 		if err != nil {

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	specs "tags.cncf.io/container-device-interface/specs-go"
@@ -106,13 +107,7 @@ func TestWriteEnvSpec(t *testing.T) {
 	if len(spec.Devices[0].ContainerEdits.Hooks) == 0 {
 		t.Error("no hooks in env spec, want ldcache hook")
 	}
-	foundAMA := false
-	for _, e := range spec.Devices[0].ContainerEdits.Env {
-		if e == "CXIP_SKIP_AMA_CHECK=1" {
-			foundAMA = true
-			break
-		}
-	}
+	foundAMA := slices.Contains(spec.Devices[0].ContainerEdits.Env, "CXIP_SKIP_AMA_CHECK=1")
 	if !foundAMA {
 		t.Errorf("CXIP_SKIP_AMA_CHECK env var not found in env spec; env = %v",
 			spec.Devices[0].ContainerEdits.Env)
@@ -279,13 +274,7 @@ func TestWriteAWSofiNCCLSpec(t *testing.T) {
 		t.Errorf("libnccl-net.so mount not found; mounts = %v", spec.Devices[0].ContainerEdits.Mounts)
 	}
 
-	foundEnv := false
-	for _, e := range spec.Devices[0].ContainerEdits.Env {
-		if e == "NCCL_NET=AWS Libfabric" {
-			foundEnv = true
-			break
-		}
-	}
+	foundEnv := slices.Contains(spec.Devices[0].ContainerEdits.Env, "NCCL_NET=AWS Libfabric")
 	if !foundEnv {
 		t.Error("NCCL_NET env var not found in aws-ofi-nccl spec")
 	}

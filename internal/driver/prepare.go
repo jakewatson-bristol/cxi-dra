@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strconv"
 	"time"
 
@@ -150,7 +151,7 @@ func (d *Driver) namespaceVNI(ctx context.Context, namespace string) (int, error
 		delay    = time.Second
 	)
 	var lastErr error
-	for i := 0; i < attempts; i++ {
+	for range attempts {
 		ns, err := d.kubeClient.CoreV1().Namespaces().Get(ctx, namespace, metav1.GetOptions{})
 		if err != nil {
 			lastErr = fmt.Errorf("getting namespace %s: %w", namespace, err)
@@ -200,13 +201,7 @@ func (d *Driver) resolveClaim(
 		// Config applies to this request if Requests is empty (applies to
 		// all) or explicitly names this request.
 		if len(cfg.Requests) > 0 {
-			found := false
-			for _, r := range cfg.Requests {
-				if r == alloc.Request {
-					found = true
-					break
-				}
-			}
+			found := slices.Contains(cfg.Requests, alloc.Request)
 			if !found {
 				continue
 			}

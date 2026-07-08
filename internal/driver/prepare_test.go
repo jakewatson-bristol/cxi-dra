@@ -276,7 +276,6 @@ func TestPrepareClaimCDIDeviceIDsMultiDevice(t *testing.T) {
 	}
 
 	// Every device must carry its own per-device cxi= ID.
-	var cxiIDs []string
 	counts := map[string]int{}
 	for _, dev := range result.Devices {
 		for _, id := range dev.CDIDeviceIDs {
@@ -294,7 +293,6 @@ func TestPrepareClaimCDIDeviceIDsMultiDevice(t *testing.T) {
 		if !found {
 			t.Errorf("device %s missing its own CDI ID %q; got %v", dev.DeviceName, want, dev.CDIDeviceIDs)
 		}
-		cxiIDs = append(cxiIDs, want)
 	}
 
 	// Shared profile specs must appear exactly once across the whole claim.

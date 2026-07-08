@@ -21,18 +21,20 @@ import (
 // supplied. Also forms the prefix of vniAnnotationKey and vniAllocatorLeaseName
 // until SetDriverName overrides them.
 const DefaultDriverName = "cxi.slingshot.hpe.com"
+
 // vniAnnotationKey is the namespace annotation that stores the VNI assigned by
 // the allocator. The DNS-subdomain prefix is derived from --driver-name via
 // SetDriverName so a fork under a different identifier does not collide with
 // another driver's annotations.
 var vniAnnotationKey = DefaultDriverName + "/vni"
+
 // SetDriverName derives all package-level identifiers that depend on the DRA
 // driver name supplied via --driver-name: vniAnnotationKey and
 // vniAllocatorLeaseName. Must be called exactly once at startup, before any
 // goroutine reads or writes these values; there is no locking.
 func SetDriverName(driverName string) {
-    vniAnnotationKey = driverName + "/vni"
-    vniAllocatorLeaseName = driverName + "-vni-allocator-leader"
+	vniAnnotationKey = driverName + "/vni"
+	vniAllocatorLeaseName = driverName + "-vni-allocator-leader"
 }
 
 // nextFreeVNI returns the lowest VNI in [start, end] that is not present in
@@ -113,8 +115,8 @@ func (c *namespaceVNIController) reconcile(ctx context.Context, name string) err
 		return fmt.Errorf("VNI range [%d,%d] exhausted; cannot assign to namespace %s", c.start, c.end, name)
 	}
 
-	patch := []byte(fmt.Sprintf(
-		`{"metadata":{"annotations":{%q:%q}}}`, vniAnnotationKey, strconv.Itoa(vni)))
+	patch := fmt.Appendf(nil,
+		`{"metadata":{"annotations":{%q:%q}}}`, vniAnnotationKey, strconv.Itoa(vni))
 	if _, err := c.client.CoreV1().Namespaces().Patch(
 		ctx, name, types.MergePatchType, patch, metav1.PatchOptions{}); err != nil {
 		// Conflict / lost race: returning the error requeues the key.
@@ -143,12 +145,12 @@ func runNamespaceVNIAllocator(ctx context.Context, cfg NamespaceVNIConfig) {
 	defer queue.ShutDown()
 
 	_, _ = nsInformer.Informer().AddEventHandler(cache.ResourceEventHandlerFuncs{
-		AddFunc: func(obj interface{}) {
+		AddFunc: func(obj any) {
 			if ns, ok := obj.(*corev1.Namespace); ok {
 				queue.Add(ns.Name)
 			}
 		},
-		UpdateFunc: func(_, obj interface{}) {
+		UpdateFunc: func(_, obj any) {
 			if ns, ok := obj.(*corev1.Namespace); ok {
 				queue.Add(ns.Name)
 			}

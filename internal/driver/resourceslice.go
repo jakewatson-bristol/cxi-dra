@@ -3,7 +3,6 @@ package driver
 import (
 	resourceapi "k8s.io/api/resource/v1"
 	"k8s.io/dynamic-resource-allocation/resourceslice"
-	"k8s.io/utils/ptr"
 )
 
 // buildDriverResources constructs the DriverResources payload for
@@ -42,30 +41,30 @@ func (d *Driver) buildDevices() []resourceapi.Device {
 		avail := d.effectiveAvail(dev.Name)
 
 		attrs := map[resourceapi.QualifiedName]resourceapi.DeviceAttribute{
-			"type": {StringValue: ptr.To("device")},
+			"type": {StringValue: new("device")},
 			// Topology — usable in CEL placement selectors.
-			"numa_node": {IntValue: ptr.To(int64(dev.NUMANode))},
-			"pcie_root": {StringValue: ptr.To(dev.PCIeRoot)},
-			"hsn_iface": {StringValue: ptr.To(dev.HSNIface)},
+			"numa_node": {IntValue: new(int64(dev.NUMANode))},
+			"pcie_root": {StringValue: new(dev.PCIeRoot)},
+			"hsn_iface": {StringValue: new(dev.HSNIface)},
 			// Hardware totals — static, from cxil_devinfo at discovery.
-			"capacity_txqs": {IntValue: ptr.To(dev.Capacity.TXQs)},
-			"capacity_tgqs": {IntValue: ptr.To(dev.Capacity.TGQs)},
-			"capacity_eqs":  {IntValue: ptr.To(dev.Capacity.EQs)},
-			"capacity_cts":  {IntValue: ptr.To(dev.Capacity.CTs)},
-			"capacity_tles": {IntValue: ptr.To(dev.Capacity.TLEs)},
-			"capacity_ptes": {IntValue: ptr.To(dev.Capacity.PTEs)},
-			"capacity_les":  {IntValue: ptr.To(dev.Capacity.LEs)},
-			"capacity_acs":  {IntValue: ptr.To(dev.Capacity.ACs)},
+			"capacity_txqs": {IntValue: new(dev.Capacity.TXQs)},
+			"capacity_tgqs": {IntValue: new(dev.Capacity.TGQs)},
+			"capacity_eqs":  {IntValue: new(dev.Capacity.EQs)},
+			"capacity_cts":  {IntValue: new(dev.Capacity.CTs)},
+			"capacity_tles": {IntValue: new(dev.Capacity.TLEs)},
+			"capacity_ptes": {IntValue: new(dev.Capacity.PTEs)},
+			"capacity_les":  {IntValue: new(dev.Capacity.LEs)},
+			"capacity_acs":  {IntValue: new(dev.Capacity.ACs)},
 			// Effective available — pending-adjusted; updated on every
 			// service create/delete and on the periodic refresh interval.
-			"avail_txqs": {IntValue: ptr.To(avail.TXQs)},
-			"avail_tgqs": {IntValue: ptr.To(avail.TGQs)},
-			"avail_eqs":  {IntValue: ptr.To(avail.EQs)},
-			"avail_cts":  {IntValue: ptr.To(avail.CTs)},
-			"avail_tles": {IntValue: ptr.To(avail.TLEs)},
-			"avail_ptes": {IntValue: ptr.To(avail.PTEs)},
-			"avail_les":  {IntValue: ptr.To(avail.LEs)},
-			"avail_acs":  {IntValue: ptr.To(avail.ACs)},
+			"avail_txqs": {IntValue: new(avail.TXQs)},
+			"avail_tgqs": {IntValue: new(avail.TGQs)},
+			"avail_eqs":  {IntValue: new(avail.EQs)},
+			"avail_cts":  {IntValue: new(avail.CTs)},
+			"avail_tles": {IntValue: new(avail.TLEs)},
+			"avail_ptes": {IntValue: new(avail.PTEs)},
+			"avail_les":  {IntValue: new(avail.LEs)},
+			"avail_acs":  {IntValue: new(avail.ACs)},
 			// Comma-padded sorted list of namespaces currently holding a
 			// pending grant or live service on this device. Consumed by
 			// the MutatingAdmissionPolicy-injected per-claim CEL selector
@@ -75,7 +74,7 @@ func (d *Driver) buildDevices() []resourceapi.Device {
 			// late binding-failure retry. Empty string when the device
 			// is unoccupied. Always published so the CEL selector can
 			// rely on the attribute being present.
-			"active_namespaces": {StringValue: ptr.To(d.activeNamespacesFor(dev.Name))},
+			"active_namespaces": {StringValue: new(d.activeNamespacesFor(dev.Name))},
 		}
 
 		// Standardized PCIe-root attribute carrying the NUMA-local GPU's root
@@ -87,7 +86,7 @@ func (d *Driver) buildDevices() []resourceapi.Device {
 		// nodes without GPUs instead of matching every empty value together.
 		if dev.GPUPCIeRoot != "" {
 			attrs["resource.kubernetes.io/pcieRoot"] = resourceapi.DeviceAttribute{
-				StringValue: ptr.To(dev.GPUPCIeRoot),
+				StringValue: new(dev.GPUPCIeRoot),
 			}
 		}
 
@@ -102,7 +101,7 @@ func (d *Driver) buildDevices() []resourceapi.Device {
 			// and not part of the claim, so there is nothing else to deallocate.
 			BindingConditions:        []string{"Ready"},
 			BindingFailureConditions: []string{"Unschedulable"},
-			AllowMultipleAllocations: ptr.To(true),
+			AllowMultipleAllocations: new(true),
 		})
 	}
 	return out

@@ -42,7 +42,7 @@ func (d *Driver) writeDeviceStatus(
 	deviceData map[string]DeviceStatusData,
 ) {
 	const maxRetries = 3
-	for attempt := 0; attempt < maxRetries; attempt++ {
+	for range maxRetries {
 		latest, err := d.kubeClient.ResourceV1().ResourceClaims(claimNs).Get(
 			ctx, claimName, metav1.GetOptions{})
 		if err != nil {
